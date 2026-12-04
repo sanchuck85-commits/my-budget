@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101b35"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="나의 가계부"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><title>나의 가계부</title>
+<style>
+:root{--navy:#101b35;--blue:#315efb;--bg:#f3f5fa;--muted:#8490a6;--green:#159b72;--red:#e05260}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;color:#17233d}
+header{background:linear-gradient(145deg,#101b35,#243c70);color:white;padding:calc(env(safe-area-inset-top) + 22px) 22px 28px;border-radius:0 0 28px 28px}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-size:14px;opacity:.8}.month{font-size:13px;opacity:.8}
+.balance-label{margin-top:28px;font-size:13px;opacity:.8}.balance{font-size:34px;font-weight:750;margin:7px 0 22px;letter-spacing:-1px}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sum{background:#ffffff17;border:1px solid #ffffff20;border-radius:16px;padding:13px}.sum small{display:block;opacity:.75;margin-bottom:7px}.sum b{font-size:17px}
+main{padding:20px 16px 105px;max-width:620px;margin:auto}.section-title{display:flex;justify-content:space-between;align-items:center;margin:7px 2px 13px}.section-title h2{font-size:17px;margin:0}.muted{color:var(--muted);font-size:12px}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px}.quick button{border:0;background:white;border-radius:15px;padding:15px 5px;color:#253451;font-weight:650;box-shadow:0 4px 14px #1b2b5010}.quick span{display:block;font-size:21px;margin-bottom:6px;color:var(--blue)}
+.panel{background:white;border-radius:19px;padding:17px;margin-bottom:18px;box-shadow:0 5px 20px #1b2b5009}
+.tx{display:flex;align-items:center;padding:12px 0;border-bottom:1px solid #edf0f5;gap:11px}.tx:last-child{border:0}.ico{width:40px;height:40px;border-radius:13px;background:#f0f3ff;display:grid;place-items:center;font-size:18px}.txinfo{flex:1}.txinfo b{font-size:14px}.txinfo small{display:block;color:var(--muted);margin-top:4px}.amt{font-weight:700;font-size:14px}.income{color:var(--green)}.expense{color:var(--red)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(14px);display:flex;justify-content:space-around;padding:12px 8px calc(env(safe-area-inset-bottom) + 10px);border-top:1px solid #e8ebf2}
+nav button{border:0;background:none;color:#8993a6;font-size:11px}nav button strong{display:block;font-size:20px;margin-bottom:3px}nav button.active{color:var(--blue)}
+button{cursor:pointer}input,select{width:100%;border:1px solid #e2e7f0;border-radius:12px;padding:13px;font-size:15px;background:white;color:#17233d}label{display:block;font-size:12px;color:#69758c;margin:13px 0 6px}.primary{width:100%;border:0;background:var(--blue);color:white;border-radius:13px;padding:15px;font-size:15px;font-weight:700;margin-top:17px}.tabs{display:flex;background:#f1f3f8;border-radius:12px;padding:4px}.tabs button{flex:1;border:0;border-radius:9px;padding:10px;background:none;color:#78839a}.tabs button.sel{background:white;color:var(--blue);font-weight:700;box-shadow:0 2px 6px #18294a12}
+.hidden{display:none!important}.empty{text-align:center;color:#9aa4b5;padding:25px 5px;font-size:13px}.tools button{border:0;background:#f0f3fa;padding:11px;border-radius:11px;margin:4px;color:#33415e}
+</style></head>
+<body>
+<header><div class="top"><div><div class="brand">PERSONAL FINANCE</div><b style="font-size:20px">나의 가계부</b></div><div class="month" id="monthLabel"></div></div>
+<div class="balance-label">사용 가능 잔액</div><div class="balance" id="balance">₩0</div>
+<div class="summary"><div class="sum"><small>이번 달 수입</small><b id="income">₩0</b></div><div class="sum"><small>이번 달 지출</small><b id="expense">₩0</b></div></div></header>
+<main>
+<section id="home">
+<div class="section-title"><h2>빠른 입력</h2><span class="muted">간편하게 기록하세요</span></div>
+<div class="quick"><button onclick="openForm('수입')"><span>＋</span>수입 추가</button><button onclick="openForm('지출')"><span>－</span>지출 추가</button><button onclick="showPage('stats')"><span>▥</span>통계 보기</button></div>
+<div class="section-title"><h2>최근 거래</h2><button class="muted" style="border:0;background:none" onclick="showPage('history')">전체 보기 ›</button></div>
+<div class="panel" id="recent"></div></section>
+<section id="formPage" class="hidden"><div class="section-title"><h2>거래 등록</h2></div><div class="panel">
+<div class="tabs"><button id="tabIn" onclick="setType('수입')">수입</button><button id="tabOut" onclick="setType('지출')">지출</button></div>
+<label>금액</label><input id="fAmount" type="number" inputmode="numeric" placeholder="금액 입력">
+<label>분류</label><select id="fCategory"></select>
+<label>날짜</label><input id="fDate" type="date">
+<label>내용</label><input id="fMemo" placeholder="예: 점심 식사, 월급">
+<button class="primary" onclick="saveTx()">거래 저장</button></div></section>
+<section id="history" class="hidden"><div class="section-title"><h2>거래 내역</h2></div><div class="panel" id="allTx"></div></section>
+<section id="stats" class="hidden"><div class="section-title"><h2>이번 달 결산</h2></div><div class="panel"><div class="muted">수입 합계</div><h2 id="statIncome">₩0</h2><div class="muted">지출 합계</div><h2 id="statExpense">₩0</h2><div class="muted">분류별 지출</div><div id="breakdown"></div></div></section>
+<section id="settings" class="hidden"><div class="section-title"><h2>데이터 관리</h2></div><div class="panel tools"><p class="muted">거래 내역은 이 기기의 브라우저에 저장됩니다.</p><button onclick="exportCSV()">내역 CSV 내보내기</button><button onclick="document.getElementById('importFile').click()">백업 불러오기</button><input id="importFile" class="hidden" type="file" accept=".json" onchange="importJSON(event)"><button onclick="backupJSON()">전체 백업 저장</button><button onclick="clearAll()">전체 거래 삭제</button></div></section>
+</main>
+<nav><button class="active" data-page="home" onclick="showPage('home')"><strong>⌂</strong>홈</button><button data-page="history" onclick="showPage('history')"><strong>≡</strong>내역</button><button data-page="stats" onclick="showPage('stats')"><strong>▥</strong>통계</button><button data-page="settings" onclick="showPage('settings')"><strong>⚙</strong>관리</button></nav>
+<script>
+let data=JSON.parse(localStorage.getItem('myBudgetTransactions')||'[]'),type='지출';
+const cats={수입:['급여','용돈','부수입','이자','기타 수입'],지출:['식비','교통비','주거비','생활용품','쇼핑','의료비','통신비','문화·여가','교육','기타 지출']};
+const won=n=>'₩'+Number(n||0).toLocaleString('ko-KR'),today=()=>new Date().toISOString().slice(0,10),month=()=>today().slice(0,7);
+document.getElementById('monthLabel').textContent=month().replace('-','년 ')+'월';
+function persist(){localStorage.setItem('myBudgetTransactions',JSON.stringify(data));render()}
+function totals(){let m=data.filter(x=>x.date.startsWith(month()));let inc=m.filter(x=>x.type==='수입').reduce((a,x)=>a+x.amount,0),out=m.filter(x=>x.type==='지출').reduce((a,x)=>a+x.amount,0);return{inc,out}}
+function render(){let {inc,out}=totals();document.getElementById('income').textContent=won(inc);document.getElementById('expense').textContent=won(out);document.getElementById('balance').textContent=won(inc-out);document.getElementById('statIncome').textContent=won(inc);document.getElementById('statExpense').textContent=won(out);
+let rows=(arr)=>arr.length?arr.map(x=>`<div class="tx"><div class="ico">${x.type==='수입'?'↙':'↗'}</div><div class="txinfo"><b>${esc(x.memo||x.category)}</b><small>${x.date} · ${esc(x.category)}</small></div><div class="amt ${x.type==='수입'?'income':'expense'}">${x.type==='수입'?'+':'−'}${won(x.amount)}</div></div>`).join(''):'<div class="empty">아직 등록된 거래가 없습니다.</div>';
+document.getElementById('recent').innerHTML=rows(data.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5));document.getElementById('allTx').innerHTML=data.slice().sort((a,b)=>b.date.localeCompare(a.date)).map((x,i)=>rows([x]).replace('</div></div>','</div><button onclick="delTx(\\''+x.id+'\\')" style="border:0;background:none;color:#e05260">삭제</button></div>')).join('')||'<div class="empty">거래 내역이 없습니다.</div>';
+let groups={};data.filter(x=>x.type==='지출'&&x.date.startsWith(month())).forEach(x=>groups[x.category]=(groups[x.category]||0)+x.amount);document.getElementById('breakdown').innerHTML=Object.entries(groups).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="tx"><div class="txinfo"><b>${esc(k)}</b></div><b>${won(v)}</b></div>`).join('')||'<div class="empty">이번 달 지출이 없습니다.</div>'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showPage(p){['home','formPage','history','stats','settings'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==p));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));if(p==='history'||p==='stats')render()}
+function setType(t){type=t;document.getElementById('tabIn').classList.toggle('sel',t==='수입');document.getElementById('tabOut').classList.toggle('sel',t==='지출');document.getElementById('fCategory').innerHTML=cats[t].map(x=>`<option>${x}</option>`).join('')}
+function openForm(t){setType(t);document.getElementById('fAmount').value='';document.getElementById('fMemo').value='';document.getElementById('fDate').value=today();showPage('formPage')}
+function saveTx(){let amount=Number(document.getElementById('fAmount').value);if(!amount||amount<1){alert('금액을 올바르게 입력해 주세요.');return}data.push({id:Date.now().toString(),type,amount,category:document.getElementById('fCategory').value,date:document.getElementById('fDate').value,memo:document.getElementById('fMemo').value});persist();showPage('home')}
+function delTx(id){if(confirm('이 거래를 삭제할까요?')){data=data.filter(x=>x.id!==id);persist()}}
+function backupJSON(){download('나의가계부_백업.json',JSON.stringify(data,null,2),'application/json')}
+function exportCSV(){let csv='날짜,구분,분류,내용,금액\\n'+data.map(x=>[x.date,x.type,x.category,x.memo,x.amount].map(v=>'"'+String(v||'').replaceAll('"','""')+'"').join(',')).join('\\n');download('나의가계부_내역.csv','\\ufeff'+csv,'text/csv;charset=utf-8')}
+function download(n,c,t){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:t}));a.download=n;a.click();URL.revokeObjectURL(a.href)}
+function importJSON(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let v=JSON.parse(r.result);if(!Array.isArray(v))throw 0;data=v;persist();alert('백업을 불러왔습니다.')}catch{alert('올바른 백업 파일이 아닙니다.')}};r.readAsText(f)}
+function clearAll(){if(confirm('모든 거래 내역을 삭제할까요? 이 작업은 되돌릴 수 없습니다.')){data=[];persist()}}
+setType('지출');render();
+if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{})); }
+</script></body></html>
